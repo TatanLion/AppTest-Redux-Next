@@ -1,7 +1,10 @@
+"use client";
 import Link from 'next/link';
 import Image from 'next/image';
+import { useAppDispatch, useAppSelector } from '@/store';
+import { toogleFavorite } from '@/store/pokemons/pokemons';
 import { SimplePokemon } from '../interfaces/simple-pokemon';
-import { IoHeartOutline } from 'react-icons/io5';
+import { IoHeart, IoHeartOutline } from 'react-icons/io5';
 
 
 interface PokemonCardProps {
@@ -11,6 +14,13 @@ interface PokemonCardProps {
 export const PokemonCard = ({ pokemon }: PokemonCardProps) => {
 
     const { id, name } = pokemon;
+    const isPokemonFavorite = useAppSelector(state => !!state.pokemons.favorites[id]);
+
+    const dispatch = useAppDispatch();
+
+    const onToogleFavoritePokemon = () => {
+        dispatch(toogleFavorite(pokemon));
+    }
 
     return (
         <div className="mx-auto right-0 mt-2 w-60">
@@ -33,21 +43,25 @@ export const PokemonCard = ({ pokemon }: PokemonCardProps) => {
                         </Link>
                     </div>
                 </div>
-                <div>
-                    <Link 
-                        href="/dashboard/main" 
-                        className="px-4 py-2 hover:bg-gray-100 flex items-center justify-center"
-                    >
-                        <div className="text-red-600">
-                            <IoHeartOutline size={20} />
-                        </div>
-                        <div className="pl-3">
-                            <p className="text-sm font-medium text-gray-800 leading-none">
-                                Favorite
-                            </p>
-                            <p className="text-xs text-gray-500">View your favorites</p>
-                        </div>
-                    </Link>
+                <div
+                    className="px-4 py-2 hover:bg-gray-100 flex items-center justify-center cursor-pointer"
+                    onClick={onToogleFavoritePokemon}
+                >
+                    <div className="text-red-600">
+                        {isPokemonFavorite
+                            ? (<IoHeart size={20} />)
+                            : <IoHeartOutline size={20} />
+                        }
+                    </div>
+                    <div className="pl-3">
+                        <p className="text-sm font-medium text-gray-800 leading-none">
+                            {isPokemonFavorite
+                                ? 'Es favorito'
+                                : 'No es favorito'
+                            }
+                        </p>
+                        <p className="text-xs text-gray-500">View your favorites</p>
+                    </div>
                 </div>
             </div>
         </div>
